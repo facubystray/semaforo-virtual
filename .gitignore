@@ -1,0 +1,20 @@
+# Secretos: nunca subir
+.env
+.env.*
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+
+# Firebase CLI
+.firebase/
+.firebaserc
+firebase-debug.log
+database-debug.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

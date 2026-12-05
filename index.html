@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Semáforo Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3fa;--card:#ffffff;--ink:#13203b;--txt:#13203b;--mut:#5a6784;--line:#cdd7e8;--red:#ff4f5e;--yellow:#ffc933;--green:#2ed47a;--acc:#2f5bff;--display:"Fredoka","Baloo 2",ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc);cursor:pointer;text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 110px}
+h1{font-family:var(--display);font-size:2rem;font-weight:600;line-height:1.1;margin:.2em 0 .35em;letter-spacing:-.01em}
+h2{font-size:1rem;margin:0 0 .6em;color:var(--mut);font-weight:700}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.btn{display:inline-block;border:2.5px solid var(--ink);border-radius:16px;padding:12px 20px;background:var(--acc);color:#fff;font-family:var(--display);font-weight:600;font-size:1.05rem;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{width:100%;padding:15px;font-size:1.2rem;margin:4px 0 8px}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.warn{background:var(--red);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--ink)}
+input[type=text],input[type=password],textarea{width:100%;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;outline:none;font-size:1rem}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px #2f5bff33}
+textarea{resize:vertical;min-height:56px}
+.err{color:#c62828;min-height:1.2em;margin:8px 0;font-weight:600}
+.mut{color:var(--mut)}
+.back{display:inline-block;margin-bottom:6px}
+.mini-tl{display:flex;gap:10px;justify-content:center;margin:26px 0 10px}
+.mini-tl i{width:30px;height:30px;border-radius:50%;display:block;border:2.5px solid var(--ink)}
+.homelinks{display:flex;gap:24px;justify-content:center;margin-top:34px}
+.pin-in{font-family:var(--display);text-align:center;font-size:2.6rem!important;letter-spacing:.3em;font-weight:600;text-transform:uppercase;padding-left:.3em!important}
+.qrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.qrow textarea{flex:1}
+.qrow .tools{display:flex;flex-direction:column;gap:4px}
+.qrow .tools button{background:#fff;border:2px solid var(--ink);border-radius:9px;width:34px;height:28px;line-height:1}
+.qrow .tools button:disabled{opacity:.3;cursor:not-allowed}
+.radio{display:block;padding:14px 16px;border:2.5px solid var(--ink);border-radius:18px;margin:12px 0;background:#fff;font-family:var(--display);font-weight:600;font-size:1.15rem;cursor:pointer;transition:transform .08s,box-shadow .08s,background .12s}
+.radio:has(input:checked){background:#e6edff;box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+.radio input{appearance:none;-webkit-appearance:none;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:50%;background:#fff;margin:0 12px 0 0;vertical-align:middle;position:relative;top:-1px}
+.radio input:checked{background:var(--acc);box-shadow:inset 0 0 0 4px #fff}
+.radio small{display:block;color:var(--mut);margin-left:38px;font-family:var(--body);font-weight:400;font-size:.92rem;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* votante */
+.vhead{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.95rem;margin-bottom:20px}
+.vhead b{font-family:var(--display);letter-spacing:.12em;color:var(--ink)}
+.vq{font-family:var(--display);font-size:1.75rem;font-weight:600;line-height:1.2;margin:8px 0 24px}
+.vbtn{display:flex;align-items:center;gap:16px;width:100%;height:92px;border:2.5px solid var(--ink);border-radius:28px;margin:16px 0;padding:0 22px;font-family:var(--display);font-size:1.7rem;font-weight:600;color:var(--ink);text-align:left;box-shadow:0 6px 0 var(--ink);transition:transform .08s,box-shadow .08s,opacity .15s}
+.vbtn .lamp{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:rgba(255,255,255,.55);flex:none}
+.vbtn.red{background:var(--red)}
+.vbtn.yellow{background:var(--yellow)}
+.vbtn.green{background:var(--green)}
+.vbtn.dim{opacity:.4}
+.vbtn.sel{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.vbtn.sel .lamp{background:var(--ink)}
+.center{text-align:center}
+.vdot{display:inline-block;width:74px;height:74px;border-radius:50%;margin:14px 0;border:2.5px solid var(--ink)}
+
+/* fichas del código */
+.pintiles{display:flex;gap:.7vw}
+.pintiles i{font-style:normal;font-family:var(--display);font-weight:600;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:1.2vw;box-shadow:0 .5vw 0 var(--ink);width:5.2vw;height:6vw;font-size:3.8vw;line-height:1;color:var(--ink)}
+.bigpin.pintiles{gap:1.6vw}
+.bigpin.pintiles i{width:11vw;height:13vw;font-size:8.6vw;border-radius:2.2vw;box-shadow:0 1vw 0 var(--ink);border-width:4px}
+.pintiles.small{gap:6px}
+.pintiles.small i{width:2.6rem;height:3rem;font-size:1.7rem;border-radius:12px;box-shadow:0 3px 0 var(--ink);border-width:2.5px}
+
+/* pantalla grande */
+.stage{display:grid;grid-template-columns:minmax(150px,24vw) 1fr;gap:3.5vw;height:100vh;padding:3.5vh 3.5vw;overflow:hidden}
+.tl{height:92vh;max-width:100%;filter:drop-shadow(0 8px 0 #13203b)}
+.tl [id^=lamp-],.tl [id^=glow-]{transition:opacity .6s ease}
+.stage main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.pinbox{display:flex;align-items:center;gap:1.6vw}
+.pinbox span{font-size:1.3vw;color:var(--mut);font-weight:700;line-height:1.15;max-width:8vw}
+.ring{position:relative;width:9vw;height:9vw;min-width:80px;min-height:80px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:#d9e2f2}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:600;font-size:1.9vw;line-height:1.1}
+.ring .t small{font-family:var(--body);font-size:.95vw;color:var(--mut);font-weight:700}
+.stage .lobby-only,.stage .vote-only,.stage .fin-only{display:none}
+.stage[data-phase=lobby] .lobby-only{display:flex}
+.stage:is([data-phase=ready],[data-phase=open],[data-phase=closed]) .vote-only{display:flex}
+.stage[data-phase=finished] .fin-only{display:flex}
+.stage[data-phase=lobby] .pinbox,.stage[data-phase=finished] .pinbox,.stage[data-phase=lobby] .top,.stage[data-phase=finished] .top{display:none}
+.lobby,.fin{flex:1;flex-direction:column;justify-content:center;gap:2vh}
+.lobby h1,.fin h1{font-size:4.2vw;margin:0}
+.lobby p,.fin p{font-size:1.9vw;margin:0;color:var(--mut)}
+.lobby .url{font-size:2.1vw;color:var(--ink);font-weight:700;word-break:break-all}
+.lobby .nconn{font-size:2.4vw;color:var(--ink);font-weight:600}
+.qa{flex:1;flex-direction:column;justify-content:center;gap:2.6vh;min-height:0}
+.meta{display:flex;align-items:center;gap:1.4vw}
+.badge{padding:.5vh 1.5vw;border-radius:99px;font-size:1.4vw;font-weight:700;background:#fff;color:var(--mut);border:2px solid var(--line)}
+.stage[data-phase=open] .badge{background:#c9f5dd;color:#0b5b30;border-color:#8fdcb0}
+.stage[data-phase=closed] .badge{background:#ffdfe2;color:#8a1c28;border-color:#f3a9b0}
+.qcount{font-size:1.5vw;color:var(--mut);font-weight:700}
+#qtext{font-family:var(--display);font-size:3.6vw;font-weight:600;line-height:1.12;margin:0;color:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:1.8vh}
+.row{display:grid;grid-template-columns:3.4vw 10vw 1fr 9vw;align-items:center;gap:1.4vw;background:#fff;border:2.5px solid var(--ink);border-radius:2vw;padding:1.2vh 1.6vw;box-shadow:0 .45vw 0 var(--ink)}
+.row .dot{width:3.2vw;height:3.2vw;border-radius:50%;border:2.5px solid var(--ink)}
+.row .lbl{font-size:1.9vw;font-weight:700}
+.row .bar{height:2.2vw;background:#e6ecf7;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.row .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s ease}
+.row .num{font-family:var(--display);font-size:4.8vw;font-weight:700;text-align:right;line-height:1}
+.row .num.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.22)}}
+.row .chips{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:.5vw}
+.chips span{font-size:1.15vw;font-weight:600;padding:.2vh .8vw;border-radius:99px;background:#eef3fa;border:1.5px solid var(--line);color:var(--ink)}
+.stage[data-mode=anon] .chips{display:none}
+@keyframes idle{0%,60%,100%{opacity:.3}20%,40%{opacity:1}}
+.stage[data-phase=lobby] #lamp-red{animation:idle 3.6s infinite}
+.stage[data-phase=lobby] #lamp-yellow{animation:idle 3.6s .6s infinite}
+.stage[data-phase=lobby] #lamp-green{animation:idle 3.6s 1.2s infinite}
+
+/* control y panel */
+.ctl-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.ctl-q{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{padding:3px 12px;border-radius:99px;font-weight:700;font-size:.85rem;background:#fff;border:1.5px solid var(--line);color:var(--mut)}
+.pill.open{background:#c9f5dd;color:#0b5b30;border-color:#8fdcb0}
+.pill.closed{background:#ffdfe2;color:#8a1c28;border-color:#f3a9b0}
+.crow{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:1.1rem;font-weight:600}
+.crow i{width:24px;height:24px;border-radius:50%;display:block;border:2.5px solid var(--ink)}
+.crow span{flex:1}
+.crow b{font-family:var(--display);font-size:1.7rem}
+#gear{position:fixed;top:12px;right:12px;z-index:30;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:#ffffffcc;font-size:1.3rem;opacity:.3;transition:opacity .2s}
+#gear:hover,#gear.on{opacity:1}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);background:#ffffff;border-left:3px solid var(--ink);z-index:20;transform:translateX(105%);transition:transform .25s;padding:68px 18px 22px;overflow:auto}
+#drawer.open{transform:none}
+#exitd{position:fixed;top:12px;right:12px;z-index:30;border:2px solid var(--ink);border-radius:99px;background:#ffffffcc;padding:6px 14px;font-weight:700;font-size:.9rem;opacity:.25;transition:opacity .2s}
+#exitd:hover,#exitd:focus-visible{opacity:1}
+#drawer .btn,#ctl .btn{margin:8px 0 10px}
+.plist{margin:10px 0}
+.plist .p{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1.5px solid var(--line);font-size:.98rem;font-weight:600}
+.plist .p .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist .p .s{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:inline-block;flex:none}
+.plist .p .s.v{border-color:var(--ink);background:var(--ink)}
+.plist .p .s.red{background:var(--red);border-color:var(--ink)}
+.plist .p .s.yellow{background:var(--yellow);border-color:var(--ink)}
+.plist .p .s.green{background:var(--green);border-color:var(--ink)}
+.plist .p button{background:none;border:0;color:#c62828;font-size:.82rem;font-weight:700}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;z-index:50;display:none;max-width:90vw;font-weight:600}
+#offline{position:fixed;top:0;left:0;right:0;background:#ffd9a8;color:#6b3a00;text-align:center;padding:7px;font-size:.88rem;font-weight:700;z-index:60;display:none}
+body.offline #offline{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){
+  .stage{grid-template-columns:1fr;height:auto;min-height:100vh;overflow:auto;padding:18px}
+  .tl{display:none}
+  .pinbox span{font-size:3.2vw;max-width:none}
+  .pintiles{gap:1.6vw}
+  .pintiles i{width:12vw;height:14vw;font-size:8.5vw;border-radius:3vw;box-shadow:0 1.2vw 0 var(--ink)}
+  .bigpin.pintiles i{width:19vw;height:23vw;font-size:14vw;border-radius:4vw}
+  .ring{width:22vw;height:22vw}.ring .t{font-size:5vw}.ring .t small{font-size:2.6vw}
+  .lobby h1,.fin h1{font-size:9vw}.lobby p,.fin p,.lobby .url,.lobby .nconn{font-size:4.8vw}
+  #qtext{font-size:7.4vw}.badge{font-size:3.6vw}.qcount{font-size:3.8vw}
+  .row{grid-template-columns:8vw 22vw 1fr 14vw;border-radius:4vw;padding:2vw 3vw;gap:2.4vw;box-shadow:0 1.2vw 0 var(--ink)}
+  .row .dot{width:7vw;height:7vw}.row .lbl{font-size:4vw}.row .bar{height:4.6vw}.row .num{font-size:9vw}.chips span{font-size:3vw}
+}
+</style>
+</head>
+<body>
+<div id="offline">Sin conexión. Reintentando…</div>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(function () {
+'use strict';
+
+/* ============ CONFIGURACIÓN: pegá acá los datos de tu proyecto Firebase ============ */
+const FIREBASE_CONFIG = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  projectId: "TU_PROYECTO",
+  appId: "TU_APP_ID"
+};
+/* ================================================================================== */
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('#app');
+
+// Orden visual del semáforo: rojo arriba, verde abajo
+const CK = ['red', 'yellow', 'green'];
+const COL = {
+  red:    { label: 'Rojo',     hex: '#ef4444', rgb: [239, 68, 68] },
+  yellow: { label: 'Amarillo', hex: '#f6c026', rgb: [246, 192, 38] },
+  green:  { label: 'Verde',    hex: '#2ecc71', rgb: [46, 204, 113] }
+};
+const PIN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+let db, auth, uid = null;
+let view = 'boot';
+let V = null;   // estado votante
+let O = null;   // estado organizador
+let draft = LS.get('sv_draft') || { questions: [''], mode: 'named', key: '' };
+draft.key = '';
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 4200);
+}
+function saveDraft() { LS.set('sv_draft', { questions: draft.questions, mode: draft.mode }); }
+function nameKey(n) {
+  return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+}
+function genPin() {
+  let p = '';
+  for (let i = 0; i < 4; i++) p += PIN_ALPHABET[Math.floor(Math.random() * PIN_ALPHABET.length)];
+  return p;
+}
+const DAY = 86400000;
+async function keyHash(pin, key) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin + ':' + key));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Las salas creadas en este dispositivo se borran solas a las 24 horas.
+function forgetRoom(pin) { LS.set('sv_rooms', (LS.get('sv_rooms') || []).filter(r => r.pin !== pin)); }
+function cleanOldRooms() {
+  (LS.get('sv_rooms') || []).forEach(r => {
+    if (Date.now() - r.t < DAY) return;
+    if (LS.get('sv_owner') === r.pin) LS.del('sv_owner');
+    db.ref('rooms/' + r.pin).remove().then(() => forgetRoom(r.pin)).catch(() => forgetRoom(r.pin));
+  });
+}
+function fatal(html) { app.innerHTML = '<div class="wrap"><div class="card">' + html + '</div></div>'; }
+
+function ensureAuth() {
+  return new Promise((resolve, reject) => {
+    const off = auth.onAuthStateChanged(async user => {
+      if (user) { off(); uid = user.uid; resolve(uid); }
+      else { try { await auth.signInAnonymously(); } catch (e) { off(); reject(e); } }
+    });
+  });
+}
+
+/* ===================================== BOOT ===================================== */
+async function boot() {
+  if (FIREBASE_CONFIG.apiKey.indexOf('TU_') === 0) {
+    return fatal('<h1>Falta configurar Firebase</h1><p class="mut">Abrí <b>semaforo-virtual.html</b> y reemplazá el bloque <code>FIREBASE_CONFIG</code> con los datos de tu proyecto.</p>');
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth(); db = firebase.database();
+  try { await ensureAuth(); }
+  catch (e) { return fatal('<h1>No se pudo iniciar</h1><p class="mut">Activá <b>Authentication → Sign-in method → Anonymous</b> en Firebase.</p>'); }
+
+  let online = true;
+  db.ref('.info/connected').on('value', s => {
+    online = !!s.val();
+    if (online) document.body.classList.remove('offline');
+    else setTimeout(() => { if (!online) document.body.classList.add('offline'); }, 3000);
+  });
+
+  cleanOldRooms();
+  const ownerPin = LS.get('sv_owner');
+  if (ownerPin) {
+    const ui = LS.get('sv_mode') || 'control';
+    const r = ui === 'display' ? await resumeDisplay(ownerPin) : await resumeOwner(ownerPin, ui);
+    if (r === true) return;
+    if (r === 'denied') return ui === 'display' ? renderDisplayEntry('', ownerPin) : renderSetup('', ownerPin);
+  }
+  const voterPin = LS.get('sv_voter');
+  if (voterPin) { if (await resumeVoter(voterPin)) return; }
+  renderHome();
+}
+
+/* ===================================== HOME ===================================== */
+function renderHome(err, pin) {
+  stopAll(); view = 'home';
+  app.innerHTML = `
+  <div class="wrap center">
+    <div class="mini-tl"><i style="background:var(--red)"></i><i style="background:var(--yellow)"></i><i style="background:var(--green)"></i></div>
+    <h1>Semáforo Virtual</h1>
+    <p class="mut">Ingresá el código que ves en la pantalla grande</p>
+    <input id="pin-in" class="pin-in" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="••••" value="${esc(pin || '')}">
+    <div class="err" id="err">${esc(err || '')}</div>
+    <button class="btn big" data-act="enter">Entrar</button>
+    <p class="homelinks"><a data-act="org">Soy el organizador</a><a data-act="display">Abrir pantalla grande</a></p>
+  </div>`;
+}
+
+async function enterRoom() {
+  const pin = ($('#pin-in').value || '').toUpperCase().trim();
+  if (pin.length !== 4) return setErr('El código tiene 4 caracteres.');
+  setErr('Buscando sala…');
+  let meta;
+  try { meta = (await db.ref(`rooms/${pin}/meta`).once('value')).val(); }
+  catch (e) { return setErr('No se pudo consultar la sala. Revisá tu conexión.'); }
+  if (!meta) return setErr('No encontré esa sala. Revisá el código.');
+  if (meta.phase === 'finished') return setErr('Esa sala ya terminó.');
+  const me = (await db.ref(`rooms/${pin}/participants/${uid}`).once('value')).val();
+  if (me) return startVoter(pin, me.name);
+  if (meta.locked) return setErr('El organizador cerró el ingreso a esta sala.');
+  renderName(pin);
+}
+function setErr(m) { const e = $('#err'); if (e) e.textContent = m; }
+
+function renderName(pin, err) {
+  view = 'name';
+  app.innerHTML = `
+  <div class="wrap center">
+    <p class="mut">Sala <b>${esc(pin)}</b></p>
+    <h1>¿Cómo te llamás?</h1>
+    <input id="name-in" type="text" maxlength="30" autocomplete="off" placeholder="Tu nombre" data-pin="${esc(pin)}">
+    <div class="err" id="err">${esc(err || '')}</div>
+    <button class="btn big" data-act="join" data-pin="${esc(pin)}">Unirme</button>
+    <p style="margin-top:24px"><a data-act="home">Cambiar de sala</a></p>
+  </div>`;
+  setTimeout(() => { const i = $('#name-in'); if (i) i.focus(); }, 50);
+}
+
+async function joinRoom(pin) {
+  const name = ($('#name-in').value || '').trim().replace(/\s+/g, ' ');
+  if (!name) return setErr('Escribí tu nombre.');
+  if (/[.$#\[\]\/]/.test(name)) return setErr('El nombre no puede tener estos símbolos: . $ # [ ] /');
+  const key = name.toLowerCase();
+  const upd = {};
+  upd[`rooms/${pin}/names/${key}`] = uid;
+  upd[`rooms/${pin}/participants/${uid}`] = { name: name, key: key, joinedAt: firebase.database.ServerValue.TIMESTAMP };
+  setErr('Entrando…');
+  try { await db.ref().update(upd); }
+  catch (e) {
+    let locked = false;
+    try { const m = (await db.ref(`rooms/${pin}/meta`).once('value')).val(); locked = !m || m.locked || m.phase === 'finished'; } catch (e2) {}
+    return setErr(locked ? 'El organizador cerró el ingreso a esta sala.' : 'Ese nombre ya está en uso en esta sala. Probá agregando tu apellido.');
+  }
+  startVoter(pin, name);
+}
+
+/* ==================================== VOTANTE ==================================== */
+async function resumeVoter(pin) {
+  try {
+    const meta = (await db.ref(`rooms/${pin}/meta`).once('value')).val();
+    const me = (await db.ref(`rooms/${pin}/participants/${uid}`).once('value')).val();
+    if (!meta || !me || meta.phase === 'finished') { LS.del('sv_voter'); return false; }
+    startVoter(pin, me.name); return true;
+  } catch (e) { return false; }
+}
+
+function startVoter(pin, name) {
+  stopAll(); view = 'voter';
+  LS.set('sv_voter', pin);
+  V = { pin, name, meta: null, myVote: null, voteLoaded: false, sel: null, sending: false, err: '', key: null, offs: [] };
+  const metaRef = db.ref(`rooms/${pin}/meta`);
+  const cb = metaRef.on('value', s => {
+    V.meta = s.val();
+    if (V.meta && V.meta.activeKey !== V.key) watchMyVote(V.meta.activeKey);
+    renderVoter();
+  });
+  V.offs.push(() => metaRef.off('value', cb));
+  renderVoter();
+}
+function watchMyVote(key) {
+  if (V.voteOff) V.voteOff();
+  V.key = key; V.myVote = null; V.sel = null; V.voteLoaded = false; V.err = '';
+  if (!key) return;
+  const r = db.ref(`rooms/${V.pin}/votes/${key}/${uid}`);
+  const cb = r.on('value', s => { V.myVote = s.val(); V.voteLoaded = true; renderVoter(); });
+  V.voteOff = () => r.off('value', cb);
+  V.offs.push(V.voteOff);
+}
+function renderVoter() {
+  if (view !== 'voter' || !V) return;
+  const m = V.meta;
+  let body = '';
+  if (!m) {
+    body = `<div class="card center"><h2>Sala no disponible</h2><p>La sala ya no existe.</p><button class="btn" data-act="leave">Salir</button></div>`;
+  } else {
+    const q = `<div class="vq">${esc(m.activeText || '')}</div>`;
+    const prog = m.activeKey ? `<div class="mut">Pregunta ${m.activeIndex + 1} de ${m.qCount}</div>` : '';
+    switch (m.phase) {
+      case 'lobby':
+        body = `<div class="card center"><h1>¡Listo, ${esc(V.name)}!</h1><p class="mut">Esperá a que el organizador comience.</p></div>`; break;
+      case 'ready':
+        body = prog + q + `<div class="card center"><p class="mut">Esperá a que se abra la votación…</p></div>`; break;
+      case 'open':
+        if (!V.voteLoaded) body = prog + q + `<p class="center mut">Cargando…</p>`;
+        else if (V.myVote) body = prog + q + votedBox(V.myVote, '¡Voto enviado!');
+        else {
+          body = prog + q + CK.map(c =>
+            `<button class="vbtn ${c} ${V.sel === c ? 'sel' : ''} ${V.sel && V.sel !== c ? 'dim' : ''}" data-act="pick" data-c="${c}"><span class="lamp"></span>${COL[c].label}</button>`).join('') +
+            `<div class="err">${esc(V.err)}</div>` +
+            `<button class="btn big" data-act="send" ${(!V.sel || V.sending) ? 'disabled' : ''}>${V.sending ? 'Enviando…' : 'Enviar voto'}</button>`;
+        }
+        break;
+      case 'closed':
+        body = prog + q + (V.myVote ? votedBox(V.myVote, 'Votación cerrada') :
+          `<div class="card center"><h2>Votación cerrada</h2><p class="mut">No alcanzaste a votar esta pregunta.</p></div>`); break;
+      case 'finished':
+        body = `<div class="card center"><h1>¡Gracias por participar!</h1><p class="mut">La sesión terminó.</p><button class="btn" data-act="leave">Salir</button></div>`; break;
+    }
+  }
+  app.innerHTML = `<div class="wrap"><div class="vhead"><span>Sala <b>${esc(V.pin)}</b></span><span>${esc(V.name)}</span></div>${body}</div>`;
+}
+function votedBox(c, title) {
+  return `<div class="card center"><h2>${esc(title)}</h2><span class="vdot" style="background:${COL[c].hex}"></span><p>Elegiste <b>${COL[c].label}</b></p></div>`;
+}
+async function sendVote() {
+  if (!V || !V.sel || V.sending || !V.meta) return;
+  const key = V.meta.activeKey;
+  V.sending = true; V.err = ''; renderVoter();
+  try { await db.ref(`rooms/${V.pin}/votes/${key}/${uid}`).set(V.sel); }
+  catch (e) { V.err = 'No se pudo enviar. ¿Se cerró la votación?'; }
+  V.sending = false; renderVoter();
+}
+
+/* ================================= ORGANIZADOR: SETUP ================================= */
+function qRow(q, i, n) {
+  return `<div class="qrow">
+    <textarea data-q="${i}" maxlength="300" placeholder="Pregunta ${i + 1}">${esc(q)}</textarea>
+    <div class="tools">
+      <button data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button data-act="down" data-i="${i}" ${i === n - 1 ? 'disabled' : ''}>↓</button>
+      <button data-act="delq" data-i="${i}" ${n === 1 ? 'disabled' : ''}>✕</button>
+    </div></div>`;
+}
+function renderSetup(err, recoverPin) {
+  stopAll(); view = 'setup';
+  const n = draft.questions.length;
+  app.innerHTML = `
+  <div class="wrap">
+    <a class="back" data-act="home">Volver</a>
+    <h1>Panel del organizador</h1>
+    <section class="card"><h2>1. Preguntas (se bloquean al crear la sala)</h2>
+      ${draft.questions.map((q, i) => qRow(q, i, n)).join('')}
+      ${n < 50 ? '<button class="btn ghost" data-act="addq">+ Agregar pregunta</button>' : ''}
+    </section>
+    <section class="card"><h2>2. Pantalla grande</h2>
+      <label class="radio"><input type="radio" name="mode" value="named" ${draft.mode === 'named' ? 'checked' : ''}>Con nombre<small>Se ven los nombres bajo cada color.</small></label>
+      <label class="radio"><input type="radio" name="mode" value="anon" ${draft.mode === 'anon' ? 'checked' : ''}>Anónimo<small>Solo se ven los totales por color.</small></label>
+      <p class="mut" style="font-size:.85rem">Siempre se pide el nombre al entrar y vos podés ver quién votó.</p>
+    </section>
+    <section class="card"><h2>3. Clave de administración (mínimo 6 caracteres)</h2>
+      <input id="dkey" type="password" autocomplete="new-password" maxlength="32" value="${esc(draft.key)}" placeholder="Clave para recuperar el control">
+    </section>
+    <div class="err" id="err">${esc(recoverPin ? '' : (err || ''))}</div>
+    <button class="btn big" data-act="create">Crear sala</button>
+    <section class="card" style="margin-top:28px"><h2>¿Ya tenés una sala abierta?</h2>
+      <div class="grid2">
+        <input id="rpin" class="pin-in" style="font-size:1.4rem!important" type="text" maxlength="4" autocapitalize="characters" placeholder="PIN" value="${esc(recoverPin || '')}">
+        <input id="rkey" type="password" maxlength="32" placeholder="Clave">
+      </div>
+      <div class="err" id="rerr">${esc(recoverPin ? (err || 'Esta sesión perdió el control de la sala. Ingresá la clave para recuperarlo.') : '')}</div>
+      <button class="btn ghost" data-act="recover">Recuperar control</button>
+    </section>
+  </div>`;
+}
+
+async function createRoom() {
+  const qs = draft.questions.map(q => q.trim()).filter(Boolean);
+  if (!qs.length) return setErr('Cargá al menos una pregunta.');
+  if (draft.key.length < 6) return setErr('La clave necesita al menos 6 caracteres.');
+  setErr('Creando sala…');
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const pin = genPin();
+    try {
+      const ex = (await db.ref(`rooms/${pin}/meta`).once('value')).val();
+      if (ex) { if (!(ex.createdAt < Date.now() - DAY)) continue; await db.ref('rooms/' + pin).remove(); }
+      const h = await keyHash(pin, draft.key);
+      await db.ref(`rooms/${pin}/adminKey`).set(h);
+      await db.ref(`rooms/${pin}/claims/${uid}`).set(h);
+      await db.ref(`rooms/${pin}/meta`).set({ phase: 'lobby', mode: draft.mode, qCount: qs.length, createdAt: firebase.database.ServerValue.TIMESTAMP });
+      await db.ref(`rooms/${pin}/private/questions`).set(qs);
+      LS.set('sv_owner', pin);
+      forgetRoom(pin); LS.set('sv_rooms', (LS.get('sv_rooms') || []).concat([{ pin: pin, t: Date.now() }]));
+      draft.questions = qs; saveDraft();
+      const meta = (await db.ref(`rooms/${pin}/meta`).once('value')).val();
+      LS.set('sv_mode', 'control');
+      return startOwner(pin, meta, qs, 'control');
+    } catch (e) {
+      if (e && e.code === 'PERMISSION_DENIED') continue;
+      return setErr('No se pudo crear la sala: ' + (e.message || e));
+    }
+  }
+  setErr('No se pudo crear la sala. Revisá que las reglas de seguridad estén publicadas.');
+}
+
+async function recoverRoom() {
+  const pin = ($('#rpin').value || '').toUpperCase().trim();
+  const key = $('#rkey').value || '';
+  const re = m => { const e = $('#rerr'); if (e) e.textContent = m; };
+  if (pin.length !== 4 || !key) return re('Ingresá el PIN y la clave.');
+  re('Verificando…');
+  try {
+    await db.ref(`rooms/${pin}/claims/${uid}`).set(await keyHash(pin, key));
+    const [m, q] = await Promise.all([
+      db.ref(`rooms/${pin}/meta`).once('value'),
+      db.ref(`rooms/${pin}/private/questions`).once('value')
+    ]);
+    if (!m.exists()) return re('Esa sala no existe.');
+    LS.set('sv_owner', pin); LS.set('sv_mode', 'control');
+    startOwner(pin, m.val(), q.val() || [], 'control');
+  } catch (e) { re('PIN o clave incorrectos.'); }
+}
+
+async function resumeOwner(pin, ui) {
+  try {
+    const [m, q] = await Promise.all([
+      db.ref(`rooms/${pin}/meta`).once('value'),
+      db.ref(`rooms/${pin}/private/questions`).once('value')
+    ]);
+    if (!m.exists()) { LS.del('sv_owner'); return false; }
+    startOwner(pin, m.val(), q.val() || [], ui); return true;
+  } catch (e) { return 'denied'; }
+}
+
+/* ============================ PANTALLA GRANDE (SOLO VISTA) ============================ */
+function renderDisplayEntry(err, pin) {
+  stopAll(); view = 'dentry';
+  app.innerHTML = `
+  <div class="wrap center">
+    <a class="back" data-act="home">Volver</a>
+    <h1>Abrir pantalla grande</h1>
+    <p class="mut">Muestra el semáforo sin controles. Se maneja desde el celular del organizador.</p>
+    <input id="dpin" class="pin-in" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="PIN" value="${esc(pin || '')}">
+    <input id="dkey2" type="password" maxlength="32" placeholder="Clave de administración" style="margin-top:10px">
+    <div class="err" id="derr">${esc(err || '')}</div>
+    <button class="btn big" data-act="opendisplay">Abrir pantalla</button>
+  </div>`;
+}
+async function openDisplay() {
+  const pin = ($('#dpin').value || '').toUpperCase().trim();
+  const key = $('#dkey2').value || '';
+  const re = m => { const e = $('#derr'); if (e) e.textContent = m; };
+  if (pin.length !== 4 || !key) return re('Ingresá el PIN y la clave.');
+  re('Verificando…');
+  try {
+    await db.ref(`rooms/${pin}/viewers/${uid}`).set(await keyHash(pin, key));
+    const m = await db.ref(`rooms/${pin}/meta`).once('value');
+    if (!m.exists()) return re('Esa sala no existe.');
+    LS.set('sv_owner', pin); LS.set('sv_mode', 'display');
+    startOwner(pin, m.val(), [], 'display');
+  } catch (e) { re('PIN o clave incorrectos.'); }
+}
+
+async function resumeDisplay(pin) {
+  try {
+    const m = await db.ref(`rooms/${pin}/meta`).once('value');
+    if (!m.exists()) { LS.del('sv_owner'); return false; }
+    await db.ref(`rooms/${pin}/participants`).once('value');
+    startOwner(pin, m.val(), [], 'display'); return true;
+  } catch (e) { return 'denied'; }
+}
+
+/* ============================ ORGANIZADOR: PANTALLA GRANDE ============================ */
+function trafficSvg() {
+  const lamps = [['red', 110], ['yellow', 280], ['green', 450]];
+  return `<svg viewBox="0 0 220 600" class="tl" aria-hidden="true">
+  <defs>
+    <linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#f1f4fa"/><stop offset=".5" stop-color="#d8deea"/><stop offset="1" stop-color="#b9c3d6"/></linearGradient>
+    <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#c8d0df"/><stop offset=".5" stop-color="#aab4c9"/><stop offset="1" stop-color="#8f9ab2"/></linearGradient>
+    ${lamps.map(([c]) => `<radialGradient id="g-${c}" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".22" stop-color="${COL[c].hex}"/><stop offset="1" stop-color="${COL[c].hex}" stop-opacity=".78"/></radialGradient>`).join('')}
+    <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect x="92" y="540" width="36" height="60" fill="url(#pole)"/>
+  <rect x="8" y="8" width="204" height="540" rx="38" fill="url(#hs)" stroke="#13203b" stroke-width="5"/>
+  <rect x="17" y="17" width="186" height="522" rx="30" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"/>
+  ${lamps.map(([c, y]) => `
+    <circle id="glow-${c}" cx="110" cy="${y}" r="72" fill="${COL[c].hex}" filter="url(#blur)" opacity="0"/>
+    <circle cx="110" cy="${y}" r="69" fill="#6b7690"/>
+    <circle cx="110" cy="${y}" r="59" fill="#f4f6fb"/>
+    <circle id="lamp-${c}" cx="110" cy="${y}" r="59" fill="url(#g-${c})" opacity=".25"/>
+    <path d="M44 ${y - 20} Q110 ${y - 88} 176 ${y - 20}" fill="none" stroke="#6b7690" stroke-width="10" stroke-linecap="round" opacity=".5"/>`).join('')}
+  </svg>`;
+}
+
+function pinTiles() { return O.pin.split('').map(c => '<i>' + esc(c) + '</i>').join(''); }
+
+function buildStage(ui) {
+  const url = location.host + location.pathname.replace(/index\.html$/, '');
+  app.innerHTML = `
+  <div class="stage" id="stage" data-phase="lobby" data-mode="named">
+    <aside>${trafficSvg()}</aside>
+    <main>
+      <header class="top vote-only">
+        <div class="pinbox"><span>Código de la sala</span><div class="pintiles" id="pin">${pinTiles()}</div></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="ringfg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+          <div class="t"><span id="ringtxt">0/0</span><small>votaron</small></div></div>
+      </header>
+      <section class="lobby lobby-only">
+        <h1>Sumate desde tu teléfono</h1>
+        <p class="url">${esc(url)}</p>
+        <p>Ingresá este código y tu nombre</p>
+        <div class="bigpin pintiles" id="bigpin">${pinTiles()}</div>
+        <p class="nconn"><b id="nconn">0</b> <span id="nconnlbl">inscriptos</span></p>
+      </section>
+      <section class="qa vote-only">
+        <div class="meta"><div class="badge" id="badge"></div><span class="qcount" id="qcount"></span></div>
+        <h2 id="qtext" style="color:var(--txt)"></h2>
+        <div class="rows">
+          ${CK.map(c => `<div class="row">
+            <span class="dot" style="background:${COL[c].hex}"></span>
+            <span class="lbl">${COL[c].label}</span>
+            <div class="bar"><i id="b-${c}" style="background:${COL[c].hex}"></i></div>
+            <span class="num" id="n-${c}">0</span>
+            <div class="chips" id="c-${c}"></div></div>`).join('')}
+        </div>
+      </section>
+      <section class="fin fin-only">
+        <h1>¡Sesión finalizada!</h1>
+        <p id="fininfo"></p>
+      </section>
+    </main>
+  </div>
+  ${ui ? '<button id="gear" data-act="panel" title="Controles">☰</button><aside id="drawer"></aside>' : '<button id="exitd" data-act="exitdisplay">Salir</button>'}`;
+}
+
+function startOwner(pin, meta, questions, ui) {
+  stopAll(); view = 'owner';
+  O = { pin, meta, questions, ui: ui || 'control', participants: {}, votes: {}, offs: [] };
+  if (O.ui === 'control') buildControl(); else buildStage(O.ui === 'stage');
+  const b = db.ref('rooms/' + pin);
+  const on = (path, fn) => { const r = b.child(path); const cb = r.on('value', fn); O.offs.push(() => r.off('value', cb)); };
+  on('meta', s => { O.meta = s.val(); if (!O.meta) return ownerRoomGone(); updateOwner(); });
+  on('participants', s => { O.participants = s.val() || {}; updateOwner(); });
+  on('votes', s => { O.votes = s.val() || {}; updateOwner(); });
+  if (O.ui !== 'control') keepAwake();
+  updateOwner();
+}
+function ownerRoomGone() { const dm = O && O.ui === 'display'; LS.del('sv_owner'); toast('La sala fue eliminada.'); if (dm) renderHome(); else renderSetup(); }
+async function keepAwake() {
+  try { if (navigator.wakeLock) O.wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+
+function countsFor(key) {
+  const votes = O.votes[key] || {};
+  const res = { red: [], yellow: [], green: [] };
+  Object.keys(votes).forEach(u => { if (res[votes[u]]) res[votes[u]].push(u); });
+  return res;
+}
+function pname(u) { return (O.participants[u] && O.participants[u].name) || '(salió)'; }
+
+function updateOwner() {
+  if (view !== 'owner' || !O || !O.meta) return;
+  if (O.ui === 'control') return updateControl(countsFor(O.meta.activeKey));
+  const m = O.meta, st = $('#stage'); if (!st) return;
+  st.dataset.phase = m.phase; st.dataset.mode = m.mode;
+  const nPart = Object.keys(O.participants).length;
+  $('#nconn').textContent = nPart;
+  $('#nconnlbl').textContent = m.locked ? 'inscriptos, ingreso cerrado' : 'inscriptos';
+
+  const by = countsFor(m.activeKey);
+  const nums = CK.map(c => by[c].length);
+  const voted = nums.reduce((a, b) => a + b, 0), mx = Math.max.apply(null, nums);
+  const showVotes = m.phase === 'open' || m.phase === 'closed';
+  CK.forEach(c => {
+    const n = by[c].length, el = $('#n-' + c);
+    if (el.textContent !== String(n)) { el.textContent = n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    $('#b-' + c).style.width = (voted ? (n / voted) * 100 : 0) + '%';
+    const lit = showVotes && mx > 0 ? n / mx : 0;
+    $('#lamp-' + c).style.opacity = (0.3 + 0.7 * lit).toFixed(2);
+    $('#glow-' + c).style.opacity = (0.75 * lit).toFixed(2);
+    $('#c-' + c).innerHTML = m.mode === 'named' ? by[c].map(u => pname(u)).sort().map(n => `<span>${esc(n)}</span>`).join('') : '';
+  });
+  $('#qtext').textContent = m.activeText || '';
+  $('#badge').textContent = ({ ready: 'Lista para votar', open: 'Votación abierta', closed: 'Votación cerrada' })[m.phase] || '';
+  $('#qcount').textContent = 'Pregunta ' + (m.activeIndex + 1) + ' de ' + m.qCount;
+  const ratio = nPart ? Math.min(1, voted / nPart) : 0;
+  $('#ringfg').style.strokeDashoffset = (263.9 * (1 - ratio)).toFixed(1);
+  $('#ringtxt').textContent = voted + '/' + nPart;
+  $('#fininfo').textContent = 'Participaron ' + nPart + ' personas en ' + m.qCount + ' preguntas.' + (O.ui === 'stage' ? ' Abrí el panel (☰) para descargar el informe.' : '');
+  updateDrawer(by);
+}
+
+function controlsHtml(by) {
+  const m = O.meta, last = m.activeIndex === m.qCount - 1;
+  let main = '';
+  switch (m.phase) {
+    case 'lobby': main = `<button class="btn big" data-act="startq">Comenzar</button>`; break;
+    case 'ready': main = `<button class="btn big" data-act="openv">Abrir votación</button>`; break;
+    case 'open': main = `<button class="btn big" data-act="closev">Cerrar votación</button>`; break;
+    case 'closed': main = last ? `<button class="btn big" data-act="finish">Finalizar sesión</button>` : `<button class="btn big" data-act="nextq">Siguiente pregunta</button>`; break;
+    case 'finished': main = `<button class="btn big" data-act="pdf">Descargar informe PDF</button><button class="btn big ghost" data-act="reset">Borrar datos y cerrar</button>
+      <p class="mut" style="font-size:.9rem">Los nombres y los votos quedan guardados hasta que borres la sala. Si no la borrás, se elimina sola cuando vuelvas a abrir esta web en este dispositivo después de 24 horas.</p>`; break;
+  }
+  const extra = (m.phase !== 'finished' && m.phase !== 'lobby') ? `<button class="btn ghost" data-act="finish">Terminar sesión ahora</button>` : '';
+  const lobbyReset = m.phase === 'lobby' ? `<button class="btn ghost" data-act="reset">Eliminar sala</button>` : '';
+  const hint = m.phase === 'lobby' ? `<p class="mut" style="font-size:.9rem">Para el proyector: entrá a la web, tocá <b>Abrir pantalla grande</b> e ingresá el PIN <b>${esc(O.pin)}</b> y tu clave.</p>` : '';
+  const showCol = m.mode === 'named';
+  const ids = Object.keys(O.participants).sort((a, b) => pname(a).localeCompare(pname(b), 'es'));
+  const myCol = {};
+  if (by) CK.forEach(c => by[c].forEach(u => { myCol[u] = c; }));
+  const list = ids.map(u => {
+    const c = myCol[u];
+    const s = c ? (showCol ? `s ${c}` : 's v') : 's';
+    return `<div class="p"><span class="${s}"></span><span class="n">${esc(pname(u))}</span><button data-act="kick" data-uid="${esc(u)}">quitar</button></div>`;
+  }).join('') || '<p class="mut">Todavía no se unió nadie.</p>';
+  return `
+    <div class="ctl-head"><div class="pintiles small">${pinTiles()}</div><span class="mut">${m.mode === 'named' ? 'Pantalla con nombres' : 'Pantalla anónima'}</span></div>
+    <div style="margin:12px 0">${main}${extra}${lobbyReset}</div>${hint}
+    <div class="ctl-q"><h2 style="margin:0">Participantes (${ids.length})</h2>${m.locked ? '<span class="pill closed">Ingreso cerrado</span>' : ''}</div>
+    ${m.phase !== 'finished' ? `<button class="btn ghost" data-act="lock">${m.locked ? 'Reabrir ingreso' : 'Cerrar ingreso'}</button>
+    <p class="mut" style="font-size:.8rem;margin:0 0 6px">${m.locked ? 'Nadie más puede unirse.' : 'Cerralo cuando los inscriptos coincidan con los presentes.'}</p>` : ''}
+    <div class="plist">${list}</div>
+    <p class="mut" style="font-size:.8rem">${showCol ? 'El punto muestra el color votado.' : 'El punto gris indica que ya votó (el color no se muestra).'}</p>`;
+}
+function updateDrawer(by) {
+  const d = $('#drawer'); if (!d) return;
+  const open = d.classList.contains('open');
+  d.innerHTML = controlsHtml(by) + `<button class="btn ghost" data-act="tocontrol">Pasar a modo control (celular)</button>`;
+  d.classList.toggle('open', open);
+}
+function buildControl() { app.innerHTML = '<div class="wrap" id="ctl"></div>'; }
+function updateControl(by) {
+  const el = $('#ctl'); if (!el) return;
+  const m = O.meta, nPart = Object.keys(O.participants).length;
+  const voted = CK.reduce((a, c) => a + by[c].length, 0);
+  const label = { ready: 'lista', open: 'votación abierta', closed: 'votación cerrada' }[m.phase] || '';
+  const live = (m.phase === 'ready' || m.phase === 'open' || m.phase === 'closed') ? `
+    <div class="card"><div class="ctl-q"><span class="mut">Pregunta ${m.activeIndex + 1} de ${m.qCount}</span><span class="pill ${m.phase}">${label}</span></div>
+      <div class="vq" style="font-size:1.2rem;margin:8px 0 12px">${esc(m.activeText || '')}</div>
+      ${CK.map(c => `<div class="crow"><i style="background:${COL[c].hex}"></i><span>${COL[c].label}</span><b>${by[c].length}</b></div>`).join('')}
+      <div class="mut">${voted} de ${nPart} votaron</div></div>` : '';
+  const fin = m.phase === 'finished' ? `<div class="card center"><h2>Sesión finalizada</h2></div>` : '';
+  el.innerHTML = `${live}${fin}${controlsHtml(by)}
+    <p style="margin-top:24px"><a data-act="tostage">Mostrar la pantalla grande en este equipo</a></p>`;
+}
+
+/* ---- acciones del organizador ---- */
+const setMeta = patch => db.ref(`rooms/${O.pin}/meta`).update(patch);
+function startQuestion(i) {
+  return setMeta({ phase: 'ready', activeIndex: i, activeKey: 'q' + i, activeText: O.questions[i] || '' });
+}
+async function kick(u) {
+  const p = O.participants[u]; if (!p) return;
+  if (!confirm('¿Quitar a ' + p.name + '? Se borran sus votos y su nombre queda libre.')) return;
+  const upd = {};
+  upd[`rooms/${O.pin}/participants/${u}`] = null;
+  upd[`rooms/${O.pin}/names/${p.key || nameKey(p.name)}`] = null;
+  Object.keys(O.votes).forEach(k => { if (O.votes[k] && O.votes[k][u]) upd[`rooms/${O.pin}/votes/${k}/${u}`] = null; });
+  await db.ref().update(upd);
+}
+
+/* ===================================== PDF ===================================== */
+function pdfSafe(s) { return String(s).replace(/[^\u0020-\u00ff]/g, '?'); }
+function makePdf() {
+  if (!window.jspdf) return toast('No se cargó la librería de PDF. Revisá la conexión.');
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  const PW = 210, PH = 297, M = 16, CW = PW - 2 * M;
+  let y = M;
+  const ensure = h => { if (y + h > PH - M) { doc.addPage(); y = M; } };
+  const para = (t, o) => {
+    o = o || {};
+    const size = o.size || 10, indent = o.indent || 0, gap = o.gap == null ? 1.5 : o.gap;
+    doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(size);
+    doc.setTextColor.apply(doc, o.color || [30, 30, 30]);
+    const lh = size * 0.42;
+    doc.splitTextToSize(pdfSafe(t), CW - indent).forEach(l => { ensure(lh + 1); doc.text(l, M + indent, y + lh * 0.8); y += lh; });
+    y += gap;
+  };
+  const m = O.meta, named = m.mode === 'named';
+  const ids = Object.keys(O.participants).sort((a, b) => pname(a).localeCompare(pname(b), 'es'));
+  const now = new Date();
+
+  para('Semaforo Virtual - Informe', { size: 20, bold: true, gap: 3 });
+  para('Generado: ' + now.toLocaleString('es-AR'), { color: [100, 100, 100] });
+  para('Sala: ' + O.pin + '   |   Modo: ' + (named ? 'con nombre' : 'anonimo en pantalla') + '   |   Participantes: ' + ids.length + '   |   Preguntas: ' + m.qCount, { color: [100, 100, 100], gap: 5 });
+
+  const answered = {}; ids.forEach(u => { answered[u] = 0; });
+  O.questions.forEach((q, i) => {
+    const key = 'q' + i, by = countsFor(key);
+    const voted = CK.reduce((a, c) => a + by[c].length, 0);
+    ensure(40);
+    para('Pregunta ' + (i + 1), { size: 9, bold: true, color: [120, 120, 120], gap: 0.5 });
+    para(q, { size: 13, bold: true, gap: 3 });
+    ['green', 'yellow', 'red'].forEach(c => {
+      const n = by[c].length, pct = voted ? Math.round(n / voted * 100) : 0;
+      ensure(8);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 30, 30);
+      doc.text(COL[c].label, M, y + 4.5);
+      doc.setFillColor(230, 232, 238); doc.rect(M + 24, y, 90, 5.5, 'F');
+      if (n) { doc.setFillColor.apply(doc, COL[c].rgb); doc.rect(M + 24, y, 90 * n / (voted || 1), 5.5, 'F'); }
+      doc.text(n + ' (' + pct + '%)', M + 24 + 94, y + 4.5);
+      y += 8;
+    });
+    para('Participacion: ' + voted + ' de ' + ids.length, { size: 9, color: [100, 100, 100], gap: 2 });
+    if (named) {
+      ['green', 'yellow', 'red'].forEach(c => {
+        if (by[c].length) para(COL[c].label + ': ' + by[c].map(pname).sort().join(', '), { size: 9, indent: 2, gap: 1 });
+      });
+    }
+    const votedSet = {}; CK.forEach(c => by[c].forEach(u => { votedSet[u] = 1; if (answered[u] != null) answered[u]++; }));
+    const missing = ids.filter(u => !votedSet[u]);
+    if (missing.length && (m.phase === 'finished' || O.questions[i] != null)) para('Sin voto: ' + missing.map(pname).join(', '), { size: 9, indent: 2, color: [140, 60, 60], gap: 1 });
+    y += 5;
+  });
+
+  ensure(20);
+  para('Participacion por persona', { size: 13, bold: true, gap: 3 });
+  ids.forEach(u => para(pname(u) + ': ' + answered[u] + ' de ' + O.questions.length + ' preguntas', { size: 10, gap: 0.5 }));
+
+  const stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+  doc.save('semaforo-' + O.pin + '-' + stamp + '.pdf');
+}
+
+/* =============================== INFRA / EVENTOS =============================== */
+function stopAll() {
+  [V, O].forEach(s => { if (s && s.offs) s.offs.forEach(f => { try { f(); } catch (e) {} }); });
+  if (O && O.wake) { try { O.wake.release(); } catch (e) {} }
+  V = null; O = null;
+}
+
+const ACT = {
+  home() { LS.del('sv_voter'); renderHome(); },
+  org() { renderSetup(); },
+  display() { renderDisplayEntry(); },
+  opendisplay() { openDisplay(); },
+  exitdisplay() { const pin = O.pin; LS.del('sv_owner'); LS.del('sv_mode'); db.ref(`rooms/${pin}/viewers/${uid}`).remove().catch(() => {}); renderHome(); },
+  lock() { return setMeta({ locked: !O.meta.locked }); },
+  tostage() { O.ui = 'stage'; LS.set('sv_mode', 'stage'); buildStage(true); keepAwake(); updateOwner(); },
+  tocontrol() { O.ui = 'control'; LS.set('sv_mode', 'control'); if (O.wake) { try { O.wake.release(); } catch (e) {} O.wake = null; } buildControl(); updateOwner(); },
+  enter() { enterRoom(); },
+  join(d) { joinRoom(d.pin); },
+  leave() { LS.del('sv_voter'); renderHome(); },
+  pick(d) { if (V && !V.myVote) { V.sel = d.c; renderVoter(); } },
+  send() { sendVote(); },
+  addq() { draft.questions.push(''); saveDraft(); renderSetup(); const t = document.querySelectorAll('[data-q]'); if (t.length) t[t.length - 1].focus(); },
+  delq(d) { draft.questions.splice(+d.i, 1); saveDraft(); renderSetup(); },
+  up(d) { const i = +d.i, q = draft.questions; if (i > 0) { [q[i - 1], q[i]] = [q[i], q[i - 1]]; saveDraft(); renderSetup(); } },
+  down(d) { const i = +d.i, q = draft.questions; if (i < q.length - 1) { [q[i + 1], q[i]] = [q[i], q[i + 1]]; saveDraft(); renderSetup(); } },
+  create() { createRoom(); },
+  recover() { recoverRoom(); },
+  panel() { $('#drawer').classList.toggle('open'); $('#gear').classList.toggle('on'); },
+  startq() { return startQuestion(0); },
+  openv() { return setMeta({ phase: 'open' }); },
+  closev() { return setMeta({ phase: 'closed' }); },
+  nextq() { return startQuestion(O.meta.activeIndex + 1); },
+  finish() { if (confirm('¿Terminar la sesión?')) return setMeta({ phase: 'finished' }); },
+  pdf() { makePdf(); },
+  async reset() {
+    if (!confirm('Se elimina la sala (votos y participantes). Las preguntas quedan en tu borrador para armar otra sesión. ¿Seguro?')) return;
+    const pin = O.pin; LS.del('sv_owner'); forgetRoom(pin);
+    stopAll();
+    try { await db.ref('rooms/' + pin).remove(); } catch (e) { toast('No se pudo eliminar la sala.'); }
+    renderSetup();
+  },
+  kick(d) { return kick(d.uid); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  Promise.resolve().then(() => f(b.dataset, b)).catch(err => toast('Error: ' + (err.message || err)));
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.q !== undefined) { draft.questions[+t.dataset.q] = t.value; saveDraft(); }
+  else if (t.id === 'dkey') draft.key = t.value;
+  else if (t.id === 'pin-in' || t.id === 'rpin' || t.id === 'dpin') t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+});
+document.addEventListener('change', e => { if (e.target.name === 'mode') { draft.mode = e.target.value; saveDraft(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'pin-in') enterRoom();
+  else if (e.key === 'Enter' && e.target.id === 'name-in') joinRoom(e.target.dataset.pin);
+  else if (e.key === 'Escape' && view === 'owner') { const d = $('#drawer'), g = $('#gear'); if (d) d.classList.remove('open'); if (g) g.classList.remove('on'); }
+});
+
+boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".validate": "$room.matches(/^[A-Z0-9]{4}$/)",
+        ".write": "auth != null && !newData.exists() && (root.child('rooms').child($room).child('claims').child(auth.uid).exists() || data.child('meta').child('createdAt').val() < now - 86400000)",
+        "adminKey": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)"
+        },
+        "claims": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val() === root.child('rooms').child($room).child('adminKey').val()"
+          }
+        },
+        "viewers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val() === root.child('rooms').child($room).child('adminKey').val()"
+          }
+        },
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['phase', 'mode', 'qCount', 'createdAt'])",
+          "phase": {
+            ".validate": "newData.isString() && newData.val().matches(/^(lobby|ready|open|closed|finished)$/)"
+          },
+          "mode": {
+            ".validate": "newData.isString() && (newData.val() === 'named' || newData.val() === 'anon')"
+          },
+          "qCount": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+          },
+          "activeIndex": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 50"
+          },
+          "activeKey": {
+            ".validate": "newData.isString() && newData.val().matches(/^q[0-9]{1,2}$/)"
+          },
+          "activeText": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "locked": {
+            ".validate": "newData.isBoolean()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === now))"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "private": {
+          ".read": "auth != null && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+          "questions": {
+            ".write": "auth != null && !data.exists() && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "participants": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('claims').child(auth.uid).exists() || root.child('rooms').child($room).child('viewers').child(auth.uid).exists())",
+          ".write": "auth != null && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($room).child('meta').exists() && root.child('rooms').child($room).child('meta').child('phase').val() !== 'finished' && root.child('rooms').child($room).child('meta').child('locked').val() !== true",
+            ".validate": "newData.hasChildren(['name', 'key', 'joinedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30 && !newData.val().beginsWith(' ') && !newData.val().endsWith(' ') && !newData.val().contains('  ')"
+            },
+            "key": {
+              ".validate": "newData.isString() && newData.val() === newData.parent().child('name').val().toLowerCase() && newData.parent().parent().parent().child('names').child(newData.val()).val() === auth.uid"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "names": {
+          ".write": "auth != null && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+          "$key": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('rooms').child($room).child('meta').exists() && root.child('rooms').child($room).child('meta').child('phase').val() !== 'finished' && root.child('rooms').child($room).child('meta').child('locked').val() !== true",
+            ".validate": "newData.isString() && newData.parent().parent().child('participants').child(newData.val()).child('key').val() === $key"
+          }
+        },
+        "votes": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('claims').child(auth.uid).exists() || root.child('rooms').child($room).child('viewers').child(auth.uid).exists())",
+          ".write": "auth != null && root.child('rooms').child($room).child('claims').child(auth.uid).exists()",
+          "$q": {
+            ".validate": "$q.matches(/^q[0-9]{1,2}$/)",
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($room).child('meta').child('phase').val() === 'open' && $q === root.child('rooms').child($room).child('meta').child('activeKey').val() && root.child('rooms').child($room).child('participants').child(auth.uid).exists()",
+              ".validate": "newData.isString() && newData.val().matches(/^(green|yellow|red)$/)"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
